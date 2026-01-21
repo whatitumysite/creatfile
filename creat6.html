@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Simulasi Kimia: Reaksi Asam-Basa</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #1a1a2e; color: white; margin: 0; display: flex; justify-content: center; align-items: center; height: 100vh; }
+        #container { display: flex; background: #16213e; padding: 25px; border-radius: 15px; box-shadow: 0 10px 40px rgba(0,0,0,0.7); gap: 20px; border: 1px solid #0f3460; }
+        canvas { background: #ffffff; border-radius: 10px; border: 5px solid #533483; cursor: crosshair; }
+        #controls { width: 300px; display: flex; flex-direction: column; gap: 15px; }
+        .card { background: #0f3460; padding: 15px; border-radius: 10px; border-left: 5px solid #e94560; }
+        h2 { margin: 0 0 10px 0; font-size: 1.1rem; color: #4cc9f0; }
+        .ph-display { font-size: 2rem; font-weight: bold; color: #f1c40f; text-align: center; margin: 10px 0; }
+        button { padding: 15px; cursor: pointer; border: none; border-radius: 8px; font-weight: bold; font-size: 1rem; transition: 0.2s; }
+        .btn-add { background: #4cc9f0; color: #1a1a2e; width: 100%; }
+        .btn-add:active { background: #4361ee; transform: scale(0.98); }
+        .btn-reset { background: #e94560; color: white; margin-top: 10px; }
+        .info { font-size: 0.85rem; line-height: 1.4; color: #a2a2a2; }
+    </style>
+</head>
+<body>
+
+<div id="container">
+    <canvas id="chemCanvas" width="400" height="500"></canvas>
+    
+    <div id="controls">
+        <div class="card">
+            <h2>Indikator pH Meter</h2>
+            <div class="ph-display" id="phVal">1.0</div>
+            <div id="statusText" style="text-align:center; font-weight:bold;">Sifat: Asam Kuat</div>
+        </div>
+
+        <div class="card">
+            <label style="display:block; margin-bottom:10px;">Tambahkan NaOH (Basa):</label>
+            <button class="btn-add" id="dropBtn">TETESKAN CAIRAN</button>
+        </div>
+
+        <div class="card info">
+            <strong>Cara Kerja:</strong><br>
+            Klik atau tahan tombol biru untuk meneteskan basa. 
+            Amati perubahan warna bening menjadi merah muda saat pH melewati angka 7 (Titik Akhir Titrasi).
+        </div>
+
+        <button class="btn-reset" onclick="resetSim()">Reset Eksperimen</button>
+    </div>
+</div>
+
+<script>
+    const canvas = document.getElementById('chemCanvas');
+    const ctx = canvas.getContext('2d');
+    const phDisp = document.getElementById('phVal');
+    const statusDisp = document.getElementById('statusText');
+    const dropBtn = document.getElementById('dropBtn');
+
+    let ph = 1.0;
+    let mlAdded = 0;
+    let drops = [];
+    let isPressing = false;
+
+    // Fungsi mendapatkan warna berdasarkan pH (Phenolphthalein)
+    function getColor(currentPh) {
+        if (currentPh <= 8.2) return 'rgba(200, 230, 255, 0.4)'; // Hampir bening
+        if (currentPh > 8.2 && currentPh < 10) return 'rgba(255, 105, 180, 0.6)'; // Pink Muda
+        return 'rgba(255, 0, 127, 0.8)'; // Pink Pekat
+    }
+
+    function resetSim() {
+        ph = 1.0;
+        mlAdded = 0;
+        drops = [];
+        updateUI();
+    }
+
+    function updateUI() {
+        phDisp.innerText = ph.toFixed(1);
+        if (ph < 6) {
+            statusDisp.innerText = "Sifat: Asam Kuat";
+            statusDisp.style.color = "#ff4d4d";
+        } else if (ph >= 6 && ph <= 8) {
+            statusDisp.innerText = "Sifat: Netral";
+            statusDisp.style.color = "#2ecc71";
+        } else {
+            statusDisp.innerText = "Sifat: Basa";
+            statusDisp.style.color = "#f1c40f";
+        }
+    }
+
+    // Input Events
+    dropBtn.addEventListener('mousedown', () => isPressing = true);
+    window.addEventListener('mouseup', () => isPressing = false);
+    dropBtn.addEventListener('touchstart', (e) => { e.preventDefault(); isPressing = true; });
+    dropBtn.addEventListener('touchend', () => isPressing = false);
+
+    function createDrop() {
+        if (isPressing) {
+            drops.push({ x: 200, y: 70, speed: 6 });
+            mlAdded += 0.2;
+            
+            // Perubahan pH logaritmik sederhana
+            if (ph < 7) ph += 0.05;
+            else if (ph >= 7 && ph < 14) ph += 0.15;
+            if (ph > 14) ph = 14;
+            
+            updateUI();
+        }
+    }
+
+    function drawScene() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        // 1. Gambar Buret (Alat atas)
+        ctx.fillStyle = "#bdc3c7";
+        ctx.fillRect(190, 0, 20, 70);
+        ctx.fillStyle = "#7f8c8d";
+        ctx.fillRect(180, 60, 40, 10);
+
+        // 2. Gambar Gelas Beaker
+        ctx.strokeStyle = "#34495e";
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.moveTo(120, 200);
+        ctx.lineTo(120, 430);
+        ctx.quadraticCurveTo(120, 450, 140, 450);
+        ctx.lineTo(260, 450);
+        ctx.quadraticCurveTo(280, 450, 280, 430);
+        ctx.lineTo(280, 200);
+        ctx.stroke();
+
+        // 3. Gambar Cairan di dalam Beaker
+        let liquidHeight = 100 + (mlAdded * 0.5); 
+        if(liquidHeight > 240) liquidHeight = 240; // Batas gelas
+
+        ctx.fillStyle = getColor(ph);
+        ctx.beginPath();
+        ctx.moveTo(125, 445);
+        ctx.lineTo(275, 445);
+        ctx.lineTo(275, 445 - liquidHeight);
+        ctx.lineTo(125, 445 - liquidHeight);
+        ctx.closePath();
+        ctx.fill();
+
+        // 4. Update dan Gambar Tetesan
+        ctx.fillStyle = "#3498db";
+        for (let i = drops.length - 1; i >= 0; i--) {
+            let d = drops[i];
+            ctx.beginPath();
+            ctx.arc(d.x, d.y, 5, 0, Math.PI * 2);
+            ctx.fill();
+            
+            d.y += d.speed;
+
+            // Hapus tetesan jika masuk ke cairan
+            if (d.y > (445 - liquidHeight)) {
+                drops.splice(i, 1);
+            }
+        }
+    }
+
+    // Loop Animasi
+    function loop() {
+        if (frameCount % 8 === 0) createDrop();
+        drawScene();
+        frameCount++;
+        requestAnimationFrame(loop);
+    }
+
+    let frameCount = 0;
+    loop();
+</script>
+
+</body>
+</html>

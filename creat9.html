@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Grafik Garis Nilai Tahunan</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #eef2f5;
+      text-align: center;
+    }
+    canvas {
+      background: white;
+      border: 2px solid #333;
+      margin-top: 10px;
+    }
+    .panel {
+      margin-top: 15px;
+    }
+    input {
+      width: 60px;
+      padding: 5px;
+      margin: 5px;
+    }
+    button {
+      padding: 8px 15px;
+      margin: 5px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+<h2>📈 Grafik Garis Nilai Tahun ke Tahun</h2>
+<p>Masukkan nilai (0 - 100), lalu klik <b>Gambar Grafik</b></p>
+
+<canvas id="grafik" width="520" height="320"></canvas>
+
+<div class="panel">
+  Tahun 2021: <input type="number" id="t1" value="70"><br>
+  Tahun 2022: <input type="number" id="t2" value="75"><br>
+  Tahun 2023: <input type="number" id="t3" value="80"><br>
+  Tahun 2024: <input type="number" id="t4" value="85"><br>
+
+  <button onclick="gambarGrafik()">Gambar Grafik</button>
+  <button onclick="resetGrafik()">Reset</button>
+</div>
+
+<p id="info"></p>
+
+<script>
+const canvas = document.getElementById("grafik");
+const ctx = canvas.getContext("2d");
+
+function gambarGrafik() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // Data nilai
+  const data = [
+    { tahun: "2021", nilai: t1.value },
+    { tahun: "2022", nilai: t2.value },
+    { tahun: "2023", nilai: t3.value },
+    { tahun: "2024", nilai: t4.value }
+  ];
+
+  // Garis sumbu
+  ctx.beginPath();
+  ctx.moveTo(50, 20);
+  ctx.lineTo(50, 280);
+  ctx.lineTo(480, 280);
+  ctx.stroke();
+
+  // Skala
+  const tinggiMaks = 220;
+  const jarakX = 110;
+
+  ctx.strokeStyle = "blue";
+  ctx.fillStyle = "blue";
+  ctx.beginPath();
+
+  data.forEach((item, i) => {
+    const x = 50 + (i + 1) * jarakX;
+    const y = 280 - (item.nilai / 100) * tinggiMaks;
+
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+
+    // Titik
+    ctx.beginPath();
+    ctx.arc(x, y, 5, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Label tahun & nilai
+    ctx.fillText(item.tahun, x - 15, 300);
+    ctx.fillText(item.nilai, x - 10, y - 10);
+  });
+
+  ctx.stroke();
+
+  document.getElementById("info").innerText =
+    "Grafik garis menunjukkan perubahan nilai dari tahun ke tahun.";
+}
+
+function resetGrafik() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  document.getElementById("info").innerText = "";
+}
+</script>
+
+</body>
+</html>

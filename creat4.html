@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Simulasi Listrik Dasar</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #020617;
+  color: #fff;
+  text-align: center;
+}
+
+canvas {
+  background: #020617;
+  border: 2px solid #334155;
+  display: block;
+  margin: 10px auto;
+}
+
+.panel {
+  max-width: 700px;
+  margin: auto;
+  padding: 12px;
+  border: 1px solid #1e293b;
+  border-radius: 10px;
+}
+
+label {
+  display: block;
+  margin-top: 8px;
+}
+
+input[type="range"] {
+  width: 100%;
+}
+
+button {
+  margin-top: 8px;
+  padding: 6px 14px;
+  cursor: pointer;
+}
+
+.info {
+  margin-top: 8px;
+  font-size: 14px;
+  color: #cbd5f5;
+}
+</style>
+</head>
+<body>
+
+<h2>⚡ Simulasi Listrik Dasar (Hukum Ohm)</h2>
+
+<canvas id="canvas" width="800" height="360"></canvas>
+
+<div class="panel">
+  <label>
+    🔋 Tegangan (Volt): <span id="vVal">9</span> V
+    <input type="range" min="1" max="24" value="9" id="voltage">
+  </label>
+
+  <label>
+    🧱 Hambatan (Ohm): <span id="rVal">10</span> Ω
+    <input type="range" min="1" max="50" value="10" id="resistance">
+  </label>
+
+  <button onclick="toggle()">🔘 Saklar</button>
+
+  <div class="info" id="info"></div>
+</div>
+
+<script>
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+const voltageInput = document.getElementById("voltage");
+const resistanceInput = document.getElementById("resistance");
+const vVal = document.getElementById("vVal");
+const rVal = document.getElementById("rVal");
+const info = document.getElementById("info");
+
+let isOn = false;
+let electrons = [];
+
+function toggle() {
+  isOn = !isOn;
+}
+
+// BUAT ELEKTRON
+for (let i = 0; i < 40; i++) {
+  electrons.push({ x: 120 + i * 12 });
+}
+
+// GAMBAR RANGKAIAN
+function drawCircuit() {
+  ctx.strokeStyle = "#94a3b8";
+  ctx.lineWidth = 3;
+
+  ctx.beginPath();
+  ctx.moveTo(120, 180);
+  ctx.lineTo(350, 180);
+  ctx.lineTo(350, 120);
+  ctx.lineTo(500, 120);
+  ctx.lineTo(500, 240);
+  ctx.lineTo(350, 240);
+  ctx.lineTo(350, 180);
+  ctx.stroke();
+
+  // baterai
+  ctx.strokeStyle = "#facc15";
+  ctx.beginPath();
+  ctx.moveTo(100, 160);
+  ctx.lineTo(100, 200);
+  ctx.moveTo(110, 150);
+  ctx.lineTo(110, 210);
+  ctx.stroke();
+
+  // resistor
+  ctx.strokeStyle = "#38bdf8";
+  ctx.strokeRect(350, 105, 150, 30);
+
+  // lampu
+  ctx.fillStyle = "#475569";
+  ctx.beginPath();
+  ctx.arc(350, 240, 18, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+// ELEKTRON BERGERAK
+function updateElectrons(speed) {
+  if (!isOn) return;
+
+  electrons.forEach(e => {
+    e.x += speed;
+    if (e.x > 500) e.x = 120;
+    ctx.fillStyle = "#22d3ee";
+    ctx.beginPath();
+    ctx.arc(e.x, 180, 2, 0, Math.PI * 2);
+    ctx.fill();
+  });
+}
+
+function update() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  drawCircuit();
+
+  const V = Number(voltageInput.value);
+  const R = Number(resistanceInput.value);
+  const I = isOn ? V / R : 0;
+
+  const speed = Math.min(I * 2, 6);
+  const brightness = Math.min(I * 25, 255);
+
+  // lampu menyala
+  if (isOn) {
+    ctx.fillStyle = `rgba(255,255,100,${brightness/255})`;
+    ctx.beginPath();
+    ctx.arc(350, 240, 18, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  updateElectrons(speed);
+
+  info.textContent =
+    `Status: ${isOn ? "ON" : "OFF"} | ` +
+    `Arus: ${I.toFixed(2)} A | ` +
+    `Daya: ${(V * I).toFixed(2)} W`;
+
+  requestAnimationFrame(update);
+}
+
+voltageInput.oninput = () => vVal.textContent = voltageInput.value;
+resistanceInput.oninput = () => rVal.textContent = resistanceInput.value;
+
+update();
+</script>
+
+</body>
+</html>

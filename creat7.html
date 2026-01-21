@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Menghitung Benda - SD</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: #f0f9ff;
+    text-align: center;
+  }
+  h2 {
+    margin-top: 20px;
+  }
+  .area {
+    font-size: 40px;
+    margin: 20px;
+  }
+  .pilihan {
+    display: inline-block;
+    padding: 12px 20px;
+    margin: 8px;
+    font-size: 20px;
+    background: #4caf50;
+    color: white;
+    border-radius: 12px;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<h2>🔢 Hitung Benda</h2>
+<p>Ada berapa bintang di bawah?</p>
+
+<div class="area" id="benda"></div>
+
+<div id="jawaban"></div>
+
+<p id="hasil" style="font-size:20px;"></p>
+
+<script>
+let jumlah;
+
+function buatSoal() {
+  jumlah = Math.floor(Math.random() * 9) + 1; // 1-9
+  const area = document.getElementById("benda");
+  area.innerHTML = "";
+
+  for (let i = 0; i < jumlah; i++) {
+    area.innerHTML += "⭐";
+  }
+
+  const jawaban = document.getElementById("jawaban");
+  jawaban.innerHTML = "";
+
+  let opsi = [jumlah, jumlah+1, jumlah-1].filter(n => n > 0);
+  opsi = opsi.sort(() => Math.random() - 0.5);
+
+  opsi.forEach(n => {
+    const btn = document.createElement("div");
+    btn.className = "pilihan";
+    btn.innerText = n;
+    btn.onclick = () => cek(n);
+    jawaban.appendChild(btn);
+  });
+
+  document.getElementById("hasil").innerText = "";
+}
+
+function cek(pilihan) {
+  if (pilihan === jumlah) {
+    document.getElementById("hasil").innerText = "🎉 Benar!";
+    setTimeout(buatSoal, 1000);
+  } else {
+    document.getElementById("hasil").innerText = "😊 Coba lagi";
+  }
+}
+
+buatSoal();
+</script>
+
+</body>
+</html>

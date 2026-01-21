@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Tebak Warna - TK</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: #fff6e5;
+    text-align: center;
+  }
+  h2 {
+    margin-top: 20px;
+  }
+  .kotak {
+    width: 150px;
+    height: 150px;
+    margin: 20px auto;
+    border-radius: 20px;
+    border: 4px solid #333;
+  }
+  .tombol {
+    display: inline-block;
+    width: 120px;
+    padding: 12px;
+    margin: 8px;
+    font-size: 18px;
+    border-radius: 15px;
+    cursor: pointer;
+    color: white;
+  }
+</style>
+</head>
+<body>
+
+<h2>🎨 Tebak Warna</h2>
+<p>Ini warna apa?</p>
+
+<div class="kotak" id="warnaBox"></div>
+
+<div>
+  <div class="tombol" style="background:red" onclick="cek('merah')">Merah</div>
+  <div class="tombol" style="background:blue" onclick="cek('biru')">Biru</div><br>
+  <div class="tombol" style="background:green" onclick="cek('hijau')">Hijau</div>
+  <div class="tombol" style="background:orange" onclick="cek('kuning')">Kuning</div>
+</div>
+
+<p id="hasil" style="font-size:20px;"></p>
+
+<script>
+const warna = [
+  { nama: "merah", kode: "red" },
+  { nama: "biru", kode: "blue" },
+  { nama: "hijau", kode: "green" },
+  { nama: "kuning", kode: "orange" }
+];
+
+let jawaban;
+
+function acakWarna() {
+  const pilih = warna[Math.floor(Math.random() * warna.length)];
+  jawaban = pilih.nama;
+  document.getElementById("warnaBox").style.background = pilih.kode;
+  document.getElementById("hasil").innerText = "";
+}
+
+function cek(pilihan) {
+  if (pilihan === jawaban) {
+    document.getElementById("hasil").innerText = "🎉 Benar!";
+    setTimeout(acakWarna, 1000);
+  } else {
+    document.getElementById("hasil").innerText = "😊 Coba lagi";
+  }
+}
+
+acakWarna();
+</script>
+
+</body>
+</html>

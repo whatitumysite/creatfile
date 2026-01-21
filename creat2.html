@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Simulasi Memanah - Fisika Lanjutan</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #020617;
+  color: #fff;
+  text-align: center;
+}
+
+canvas {
+  background: #020617;
+  border: 2px solid #334155;
+  display: block;
+  margin: 10px auto;
+}
+
+.panel {
+  max-width: 520px;
+  margin: auto;
+  background: #020617;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid #1e293b;
+}
+
+label {
+  display: block;
+  margin-top: 10px;
+}
+
+input[type="range"] {
+  width: 100%;
+}
+
+button {
+  margin-top: 10px;
+  padding: 8px 16px;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.info {
+  margin-top: 10px;
+  font-size: 14px;
+  color: #cbd5f5;
+}
+</style>
+</head>
+<body>
+
+<h2>🏹 Simulasi Memanah (Fisika Gerak)</h2>
+
+<canvas id="canvas" width="720" height="360"></canvas>
+
+<div class="panel">
+  <label>
+    Sudut (°):
+    <span id="angleVal">45</span>
+    <input type="range" min="5" max="80" value="45" id="angle">
+  </label>
+
+  <label>
+    Kecepatan Awal:
+    <span id="speedVal">60</span>
+    <input type="range" min="10" max="100" value="60" id="speed">
+  </label>
+
+  <label>
+    <input type="checkbox" id="air"> Hambatan Udara
+  </label>
+
+  <button onclick="shoot()">Lepaskan Panah</button>
+
+  <div class="info" id="info">Siap menembak</div>
+</div>
+
+<script>
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+const angleInput = document.getElementById("angle");
+const speedInput = document.getElementById("speed");
+const airCheck = document.getElementById("air");
+const angleVal = document.getElementById("angleVal");
+const speedVal = document.getElementById("speedVal");
+const info = document.getElementById("info");
+
+const g = 9.8;
+const dt = 0.1;
+let arrow = null;
+let trail = [];
+
+function drawGround() {
+  ctx.strokeStyle = "#475569";
+  ctx.beginPath();
+  ctx.moveTo(0, 300);
+  ctx.lineTo(canvas.width, 300);
+  ctx.stroke();
+}
+
+function drawBow(angle) {
+  ctx.strokeStyle = "#38bdf8";
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(50, 300);
+  ctx.lineTo(50 + 40 * Math.cos(angle), 300 - 40 * Math.sin(angle));
+  ctx.stroke();
+}
+
+function drawTrail() {
+  ctx.strokeStyle = "#64748b";
+  ctx.beginPath();
+  for (let i = 0; i < trail.length; i++) {
+    if (i === 0) ctx.moveTo(trail[i].x, trail[i].y);
+    else ctx.lineTo(trail[i].x, trail[i].y);
+  }
+  ctx.stroke();
+}
+
+function shoot() {
+  const angle = angleInput.value * Math.PI / 180;
+  const speed = speedInput.value;
+
+  arrow = {
+    x: 50,
+    y: 300,
+    vx: speed * Math.cos(angle),
+    vy: speed * Math.sin(angle),
+    time: 0
+  };
+
+  trail = [];
+  info.textContent = "🏹 Panah terbang...";
+}
+
+function updateArrow() {
+  if (!arrow) return;
+
+  arrow.time += dt;
+
+  // Hambatan udara
+  if (airCheck.checked) {
+    arrow.vx *= 0.99;
+    arrow.vy *= 0.99;
+  }
+
+  arrow.vy -= g * dt;
+
+  arrow.x += arrow.vx * dt;
+  arrow.y -= arrow.vy * dt;
+
+  trail.push({ x: arrow.x, y: arrow.y });
+
+  ctx.fillStyle = "#facc15";
+  ctx.beginPath();
+  ctx.arc(arrow.x, arrow.y, 4, 0, Math.PI * 2);
+  ctx.fill();
+
+  info.textContent =
+    `Waktu: ${arrow.time.toFixed(1)} s | ` +
+    `Jarak: ${(arrow.x - 50).toFixed(1)} m`;
+
+  if (arrow.y >= 300) {
+    info.textContent += " | Panah jatuh";
+    arrow = null;
+  }
+}
+
+function update() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  drawGround();
+  drawBow(angleInput.value * Math.PI / 180);
+  drawTrail();
+  updateArrow();
+
+  requestAnimationFrame(update);
+}
+
+angleInput.oninput = () => angleVal.textContent = angleInput.value;
+speedInput.oninput = () => speedVal.textContent = speedInput.value;
+
+update();
+</script>
+
+</body>
+</html>

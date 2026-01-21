@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Bangun Ruang 3D SMP</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: #eef2f5;
+    text-align: center;
+  }
+  canvas {
+    background: white;
+    border: 2px solid #333;
+    margin-top: 10px;
+  }
+  button {
+    padding: 8px 14px;
+    margin: 4px;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<h2>📦 Bangun Ruang 3 Dimensi (SMP)</h2>
+<p>Pilih bangun ruang untuk melihat bentuk 3D</p>
+
+<canvas id="c" width="520" height="360"></canvas><br>
+
+<button onclick="pilih('kubus')">Kubus</button>
+<button onclick="pilih('balok')">Balok</button>
+<button onclick="pilih('prisma')">Prisma Segitiga</button>
+<button onclick="pilih('tabung')">Tabung</button>
+<button onclick="pilih('bola')">Bola</button>
+<button onclick="reset()">Reset</button>
+
+<p id="info"></p>
+
+<script>
+const canvas = document.getElementById("c");
+const ctx = canvas.getContext("2d");
+let sudut = 0;
+let bangun = "";
+let animasi;
+
+function pilih(nama) {
+  bangun = nama;
+  sudut = 0;
+  clearInterval(animasi);
+  animasi = setInterval(gambar, 40);
+}
+
+function reset() {
+  clearInterval(animasi);
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  document.getElementById("info").innerText = "";
+}
+
+function gambar() {
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  sudut += 0.03;
+
+  ctx.save();
+  ctx.translate(260,180);
+
+  if (bangun === "kubus") kubus();
+  if (bangun === "balok") balok();
+  if (bangun === "prisma") prisma();
+  if (bangun === "tabung") tabung();
+  if (bangun === "bola") bola();
+
+  ctx.restore();
+}
+
+/* ================= KUBUS ================= */
+function kubus() {
+  box(80,80,60);
+  info("Kubus: 6 sisi sama, 12 rusuk, 8 titik sudut");
+}
+
+/* ================= BALOK ================= */
+function balok() {
+  box(120,70,60);
+  info("Balok: sisi berbentuk persegi panjang");
+}
+
+/* ================= PRISMA SEGITIGA ================= */
+function prisma() {
+  const d = 60;
+  const x = Math.cos(sudut)*d;
+  const y = Math.sin(sudut)*d;
+
+  // segitiga depan
+  segitiga(0,0);
+  // segitiga belakang
+  segitiga(x,y);
+
+  // penghubung
+  garis(-40,30,-40+x,30+y);
+  garis(40,30,40+x,30+y);
+  garis(0,-40,0+x,-40+y);
+
+  info("Prisma segitiga: 2 alas segitiga, 3 sisi tegak");
+}
+
+function segitiga(dx,dy){
+  ctx.beginPath();
+  ctx.moveTo(-40+dx,30+dy);
+  ctx.lineTo(40+dx,30+dy);
+  ctx.lineTo(0+dx,-40+dy);
+  ctx.closePath();
+  ctx.stroke();
+}
+
+/* ================= TABUNG ================= */
+function tabung() {
+  ctx.beginPath();
+  ctx.ellipse(0,-60,70,20,0,0,Math.PI*2);
+  ctx.ellipse(0,60,70,20,0,0,Math.PI*2);
+  ctx.moveTo(-70,-60);
+  ctx.lineTo(-70,60);
+  ctx.moveTo(70,-60);
+  ctx.lineTo(70,60);
+  ctx.stroke();
+
+  info("Tabung: alas lingkaran, sisi lengkung");
+}
+
+/* ================= BOLA ================= */
+function bola() {
+  ctx.beginPath();
+  ctx.arc(0,0,80,0,Math.PI*2);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.ellipse(0,0,80,30,sudut,0,Math.PI*2);
+  ctx.stroke();
+
+  info("Bola: 1 sisi lengkung, tanpa rusuk");
+}
+
+/* ================= BENTUK UMUM ================= */
+function box(w,h,d){
+  const x = Math.cos(sudut)*d;
+  const y = Math.sin(sudut)*d;
+
+  ctx.strokeRect(-w/2,-h/2,w,h);
+  ctx.strokeRect(-w/2+x,-h/2+y,w,h);
+
+  garis(-w/2,-h/2,-w/2+x,-h/2+y);
+  garis(w/2,-h/2,w/2+x,-h/2+y);
+  garis(w/2,h/2,w/2+x,h/2+y);
+  garis(-w/2,h/2,-w/2+x,h/2+y);
+}
+
+function garis(x1,y1,x2,y2){
+  ctx.beginPath();
+  ctx.moveTo(x1,y1);
+  ctx.lineTo(x2,y2);
+  ctx.stroke();
+}
+
+function info(teks){
+  document.getElementById("info").innerText = teks;
+}
+</script>
+
+</body>
+</html>

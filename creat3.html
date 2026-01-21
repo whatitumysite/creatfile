@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Simulasi Ekologi Final</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #020617;
+  color: #fff;
+  text-align: center;
+}
+
+canvas {
+  background: #020617;
+  border: 2px solid #334155;
+  display: block;
+  margin: 10px auto;
+}
+
+.panel {
+  max-width: 700px;
+  margin: auto;
+  background: #020617;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid #1e293b;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+label {
+  font-size: 14px;
+}
+
+input {
+  width: 70px;
+}
+
+button {
+  padding: 6px 12px;
+  cursor: pointer;
+}
+
+.info {
+  margin-top: 8px;
+  font-size: 14px;
+  color: #cbd5f5;
+}
+</style>
+</head>
+<body>
+
+<h2>🌍 Simulasi Ekologi (Rumput – Kelinci – Serigala)</h2>
+
+<canvas id="canvas" width="800" height="400"></canvas>
+
+<div class="panel">
+  <div class="controls">
+    <label>🌱 Rumput
+      <input type="number" id="grassInput" value="100">
+    </label>
+    <label>🐇 Kelinci
+      <input type="number" id="rabbitInput" value="25">
+    </label>
+    <label>🐺 Serigala
+      <input type="number" id="wolfInput" value="6">
+    </label>
+  </div>
+
+  <div class="controls">
+    <button onclick="setSeason('rain')">🌧️ Hujan</button>
+    <button onclick="setSeason('dry')">☀️ Kemarau</button>
+    <button onclick="reset()">🔁 Reset</button>
+  </div>
+
+  <div class="info" id="info"></div>
+</div>
+
+<script>
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+const grassInput = document.getElementById("grassInput");
+const rabbitInput = document.getElementById("rabbitInput");
+const wolfInput = document.getElementById("wolfInput");
+const info = document.getElementById("info");
+
+let grass = [];
+let rabbits = [];
+let wolves = [];
+let season = "rain";
+
+function randPos() {
+  return {
+    x: Math.random() * canvas.width,
+    y: Math.random() * canvas.height
+  };
+}
+
+function setSeason(s) {
+  season = s;
+}
+
+function reset() {
+  grass = [];
+  rabbits = [];
+  wolves = [];
+
+  for (let i = 0; i < grassInput.value; i++)
+    grass.push(randPos());
+
+  for (let i = 0; i < rabbitInput.value; i++)
+    rabbits.push({ ...randPos(), energy: 100 });
+
+  for (let i = 0; i < wolfInput.value; i++)
+    wolves.push({ ...randPos(), energy: 140 });
+}
+
+// RUMPUT TUMBUH
+function growGrass() {
+  const rate = season === "rain" ? 0.06 : 0.015;
+  if (Math.random() < rate && grass.length < 300) {
+    grass.push(randPos());
+  }
+}
+
+// KELINCI
+function updateRabbits() {
+  rabbits.forEach((r, i) => {
+    r.x += Math.random() * 4 - 2;
+    r.y += Math.random() * 4 - 2;
+    r.energy -= 0.2;
+
+    grass.forEach((g, j) => {
+      if (Math.hypot(r.x - g.x, r.y - g.y) < 6) {
+        grass.splice(j, 1);
+        r.energy += 30;
+      }
+    });
+
+    if (r.energy > 160 && Math.random() < 0.02) {
+      rabbits.push({ ...randPos(), energy: 80 });
+      r.energy -= 50;
+    }
+
+    if (r.energy <= 0) rabbits.splice(i, 1);
+
+    ctx.fillStyle = "#22c55e";
+    ctx.beginPath();
+    ctx.arc(r.x, r.y, 3, 0, Math.PI * 2);
+    ctx.fill();
+  });
+}
+
+// SERIGALA
+function updateWolves() {
+  wolves.forEach((w, i) => {
+    w.energy -= 0.35;
+
+    let target = null;
+    let minD = Infinity;
+
+    rabbits.forEach(r => {
+      const d = Math.hypot(w.x - r.x, w.y - r.y);
+      if (d < minD) {
+        minD = d;
+        target = r;
+      }
+    });
+
+    if (target) {
+      w.x += (target.x - w.x) * 0.04;
+      w.y += (target.y - w.y) * 0.04;
+    }
+
+    rabbits.forEach((r, j) => {
+      if (Math.hypot(w.x - r.x, w.y - r.y) < 6) {
+        rabbits.splice(j, 1);
+        w.energy += 70;
+      }
+    });
+
+    if (w.energy > 220 && Math.random() < 0.01) {
+      wolves.push({ ...randPos(), energy: 120 });
+      w.energy -= 90;
+    }
+
+    if (w.energy <= 0) wolves.splice(i, 1);
+
+    ctx.fillStyle = "#ef4444";
+    ctx.beginPath();
+    ctx.arc(w.x, w.y, 4, 0, Math.PI * 2);
+    ctx.fill();
+  });
+}
+
+// GAMBAR RUMPUT
+function drawGrass() {
+  ctx.fillStyle = "#16a34a";
+  grass.forEach(g => ctx.fillRect(g.x, g.y, 2, 2));
+}
+
+function update() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  growGrass();
+  drawGrass();
+  updateRabbits();
+  updateWolves();
+
+  info.textContent =
+    `🌱 Rumput: ${grass.length} | 🐇 Kelinci: ${rabbits.length} | 🐺 Serigala: ${wolves.length} | Musim: ${season}`;
+
+  requestAnimationFrame(update);
+}
+
+reset();
+update();
+</script>
+
+</body>
+</html>

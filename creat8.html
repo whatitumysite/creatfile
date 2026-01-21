@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Grafik Sederhana SMP</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f8;
+      text-align: center;
+    }
+    canvas {
+      background: white;
+      border: 2px solid #333;
+      margin-top: 10px;
+    }
+    .panel {
+      margin-top: 15px;
+    }
+    input {
+      width: 60px;
+      padding: 5px;
+      margin: 5px;
+    }
+    button {
+      padding: 8px 15px;
+      margin: 5px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+<h2>📊 Grafik Nilai Pelajaran (SMP)</h2>
+<p>Masukkan nilai (0 - 100), lalu klik <b>Gambar Grafik</b></p>
+
+<canvas id="grafik" width="500" height="300"></canvas>
+
+<div class="panel">
+  Matematika: <input type="number" id="mtk" value="80"><br>
+  IPA: <input type="number" id="ipa" value="70"><br>
+  Bahasa Indonesia: <input type="number" id="bindo" value="85"><br>
+
+  <button onclick="gambarGrafik()">Gambar Grafik</button>
+  <button onclick="resetGrafik()">Reset</button>
+</div>
+
+<p id="info"></p>
+
+<script>
+const canvas = document.getElementById("grafik");
+const ctx = canvas.getContext("2d");
+
+function gambarGrafik() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  const data = [
+    { nama: "MTK", nilai: mtk.value },
+    { nama: "IPA", nilai: ipa.value },
+    { nama: "B.Indo", nilai: bindo.value }
+  ];
+
+  const lebarBatang = 80;
+  const jarak = 40;
+  const tinggiMaks = 200;
+
+  data.forEach((item, index) => {
+    const tinggi = (item.nilai / 100) * tinggiMaks;
+    const x = 60 + index * (lebarBatang + jarak);
+    const y = canvas.height - tinggi - 40;
+
+    ctx.fillStyle = "#4CAF50";
+    ctx.fillRect(x, y, lebarBatang, tinggi);
+
+    ctx.fillStyle = "#000";
+    ctx.fillText(item.nama, x + 15, canvas.height - 15);
+    ctx.fillText(item.nilai, x + 25, y - 5);
+  });
+
+  document.getElementById("info").innerText =
+    "Grafik menunjukkan perbandingan nilai setiap pelajaran.";
+}
+
+function resetGrafik() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  document.getElementById("info").innerText = "";
+}
+</script>
+
+</body>
+</html>

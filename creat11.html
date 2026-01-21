@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Kalkulator Air Minum Harian</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #eaf6ff;
+      text-align: center;
+    }
+    .box {
+      background: white;
+      width: 340px;
+      margin: 30px auto;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    input {
+      width: 90px;
+      padding: 6px;
+      margin: 6px;
+    }
+    button {
+      padding: 8px 15px;
+      margin: 5px;
+      cursor: pointer;
+    }
+    .hasil {
+      margin-top: 15px;
+      font-size: 15px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="box">
+  <h2>💧 Kalkulator Air Minum</h2>
+
+  <p>Berat badan:</p>
+  <input type="number" id="bb" placeholder="kg"> kg
+
+  <p>Sudah minum berapa gelas?</p>
+  <input type="number" id="minum" placeholder="gelas">
+
+  <br>
+  <button onclick="hitung()">Hitung</button>
+  <button onclick="reset()">Reset</button>
+
+  <div class="hasil" id="hasil"></div>
+</div>
+
+<script>
+function hitung() {
+  const bb = Number(document.getElementById("bb").value);
+  const minum = Number(document.getElementById("minum").value);
+
+  if (bb <= 0 || minum < 0) {
+    alert("Masukkan angka yang benar!");
+    return;
+  }
+
+  const totalMl = bb * 30;          // kebutuhan air
+  const totalGelas = totalMl / 250; // total gelas
+  const sisa = totalGelas - minum;
+
+  let pesan = `
+    💦 Kebutuhan air kamu:<br>
+    <b>${totalMl} ml</b><br>
+    ≈ <b>${totalGelas.toFixed(1)} gelas</b><br><br>
+    🥤 Sudah diminum: <b>${minum} gelas</b><br>
+  `;
+
+  if (sisa > 0) {
+    pesan += `🚰 Perlu minum lagi: <b>${sisa.toFixed(1)} gelas</b>`;
+  } else {
+    pesan += `🎉 Air minum hari ini sudah cukup!`;
+  }
+
+  document.getElementById("hasil").innerHTML = pesan;
+}
+
+function reset() {
+  document.getElementById("bb").value = "";
+  document.getElementById("minum").value = "";
+  document.getElementById("hasil").innerHTML = "";
+}
+</script>
+
+</body>
+</html>
